@@ -3,12 +3,292 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ecommerce — vendita online</title>
+<title>Emporio — vendita online</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="style.css">
-
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EDEAE1;
+    --surface:#FFFFFF;
+    --ink:#22211C;
+    --ink-soft:#5B584F;
+    --pine:#1F3A34;
+    --pine-light:#2F5049;
+    --mustard:#C89116;
+    --mustard-soft:#EBD9A6;
+    --rule:#D9D4C7;
+    --danger:#A3402F;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  html,body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Fraunces',serif; margin:0;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer;}
 
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:20;
+    background:var(--bg);
+    border-bottom:1px solid var(--rule);
+  }
+  .header-inner{
+    max-width:1120px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 24px;
+  }
+  .logo{
+    font-family:'Fraunces',serif; font-weight:700; font-size:24px;
+    letter-spacing:0.5px;
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .logo span{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600;
+    color:var(--mustard); letter-spacing:1.5px; text-transform:uppercase;
+  }
+  nav.tabs{display:flex; gap:4px;}
+  .tab-btn{
+    background:none; border:none; padding:10px 16px;
+    font-size:14px; font-weight:600; color:var(--ink-soft);
+    border-radius:6px; transition:background .15s, color .15s;
+  }
+  .tab-btn:hover{background:rgba(0,0,0,0.05);}
+  .tab-btn.active{color:var(--pine); background:var(--mustard-soft);}
+  .cart-btn{
+    display:flex; align-items:center; gap:8px;
+    background:var(--pine); color:#fff; border:none;
+    padding:10px 18px; border-radius:999px; font-weight:600; font-size:14px;
+    transition:background .15s;
+  }
+  .cart-btn:hover{background:var(--pine-light);}
+  .cart-count{
+    background:var(--mustard); color:var(--pine);
+    font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600;
+    border-radius:999px; min-width:20px; height:20px; padding:0 5px;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    max-width:1120px; margin:0 auto; padding:52px 24px 32px;
+    display:flex; justify-content:space-between; align-items:flex-end; gap:24px;
+    flex-wrap:wrap;
+  }
+  .hero h1{font-size:40px; font-weight:600; line-height:1.15; max-width:520px;}
+  .hero .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:1.5px;
+    text-transform:uppercase; color:var(--mustard); margin-bottom:10px; display:block;
+  }
+  .hero p{color:var(--ink-soft); max-width:360px; font-size:15px; line-height:1.6; margin:0;}
+
+  main{max-width:1120px; margin:0 auto; padding:0 24px 80px;}
+
+  /* ---------- Product grid ---------- */
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    gap:28px 22px;
+  }
+  .card{
+    background:var(--surface); border:1px solid var(--rule); border-radius:14px;
+    overflow:hidden; display:flex; flex-direction:column;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(31,58,52,0.10);}
+  .card-img{
+    aspect-ratio:1/1; width:100%; object-fit:cover; display:block;
+    background:var(--mustard-soft);
+  }
+  .card-body{padding:16px 16px 18px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .card-name{font-size:16px; font-weight:600; font-family:'Fraunces',serif;}
+  .card-cat{font-size:12px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.5px;}
+  .card-foot{display:flex; align-items:center; justify-content:space-between; margin-top:auto; gap:10px;}
+
+  /* price tag signature element */
+  .price-tag{
+    position:relative;
+    background:var(--mustard-soft);
+    color:var(--pine);
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:14px;
+    padding:6px 12px 6px 20px;
+    clip-path:polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+    transform:rotate(-2deg);
+  }
+  .price-tag::after{
+    content:''; position:absolute; left:7px; top:50%; transform:translateY(-50%);
+    width:4px; height:4px; border-radius:50%; background:var(--surface);
+  }
+  .add-btn{
+    background:var(--pine); color:#fff; border:none; border-radius:8px;
+    padding:9px 14px; font-size:13px; font-weight:600; white-space:nowrap;
+    transition:background .15s;
+  }
+  .add-btn:hover{background:var(--pine-light);}
+  .add-btn.added{background:var(--mustard); color:var(--pine);}
+
+  /* ---------- Cart drawer ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(34,33,28,0.35);
+    opacity:0; pointer-events:none; transition:opacity .2s; z-index:30;
+  }
+  .overlay.open{opacity:1; pointer-events:auto;}
+  .drawer{
+    position:fixed; top:0; right:0; height:100%; width:min(400px,92vw);
+    background:var(--surface); z-index:31; box-shadow:-12px 0 30px rgba(0,0,0,0.12);
+    transform:translateX(100%); transition:transform .25s ease;
+    display:flex; flex-direction:column;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{
+    padding:22px 24px; border-bottom:1px solid var(--rule);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .drawer-head h2{font-size:20px;}
+  .close-btn{
+    background:none; border:none; font-size:22px; color:var(--ink-soft); line-height:1;
+    padding:4px 8px; border-radius:6px;
+  }
+  .close-btn:hover{background:rgba(0,0,0,0.06);}
+  .drawer-items{flex:1; overflow-y:auto; padding:12px 24px;}
+  .drawer-empty{color:var(--ink-soft); font-size:14px; padding:40px 0; text-align:center;}
+  .cart-row{
+    display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--rule);
+  }
+  .cart-row img{width:64px; height:64px; border-radius:8px; object-fit:cover; flex-shrink:0;}
+  .cart-row-info{flex:1; display:flex; flex-direction:column; gap:6px;}
+  .cart-row-name{font-size:14px; font-weight:600;}
+  .cart-row-price{font-size:13px; color:var(--ink-soft);}
+  .qty-control{display:flex; align-items:center; gap:8px;}
+  .qty-btn{
+    width:24px; height:24px; border-radius:6px; border:1px solid var(--rule);
+    background:var(--surface); font-size:14px; display:flex; align-items:center; justify-content:center;
+  }
+  .qty-btn:hover{background:var(--bg);}
+  .qty-val{font-family:'IBM Plex Mono',monospace; font-size:13px; min-width:16px; text-align:center;}
+  .remove-link{font-size:12px; color:var(--danger); background:none; border:none; text-decoration:underline; padding:0; align-self:flex-start;}
+
+  .drawer-foot{padding:20px 24px; border-top:1px solid var(--rule);}
+  .subtotal-row{display:flex; justify-content:space-between; font-size:15px; margin-bottom:14px;}
+  .subtotal-row .amount{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:18px;}
+  .checkout-btn{
+    width:100%; background:var(--pine); color:#fff; border:none; border-radius:10px;
+    padding:14px; font-size:15px; font-weight:600;
+  }
+  .checkout-btn:hover{background:var(--pine-light);}
+  .checkout-btn:disabled{background:var(--rule); color:var(--ink-soft); cursor:not-allowed;}
+
+  /* ---------- Checkout view ---------- */
+  .view{display:none;}
+  .view.active{display:block;}
+  .checkout-layout{
+    display:grid; grid-template-columns:1.3fr 1fr; gap:40px; margin-top:36px;
+    align-items:start;
+  }
+  @media (max-width:800px){.checkout-layout{grid-template-columns:1fr;}}
+  .section-title{
+    font-size:13px; text-transform:uppercase; letter-spacing:1.5px;
+    color:var(--mustard); font-family:'IBM Plex Mono',monospace; font-weight:600;
+    margin-bottom:6px; display:block;
+  }
+  .form-card, .summary-card{
+    background:var(--surface); border:1px solid var(--rule); border-radius:14px; padding:28px;
+  }
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px;}
+  .form-grid .full{grid-column:1/-1;}
+  label{font-size:13px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:6px;}
+  input, textarea{
+    width:100%; padding:11px 12px; border:1px solid var(--rule); border-radius:8px;
+    font-family:'Inter',sans-serif; font-size:14px; color:var(--ink); background:var(--bg);
+  }
+  input:focus, textarea:focus{outline:2px solid var(--pine); outline-offset:1px; background:var(--surface);}
+  .error-msg{color:var(--danger); font-size:12px; margin-top:4px; display:none;}
+  .field.invalid input{border-color:var(--danger);}
+  .field.invalid .error-msg{display:block;}
+  .summary-line{display:flex; justify-content:space-between; font-size:14px; padding:8px 0; border-bottom:1px dashed var(--rule);}
+  .summary-line.total{border-bottom:none; font-size:17px; font-weight:700; margin-top:6px;}
+  .summary-line .amount{font-family:'IBM Plex Mono',monospace;}
+  .submit-order{
+    margin-top:22px; width:100%; background:var(--pine); color:#fff; border:none;
+    border-radius:10px; padding:14px; font-size:15px; font-weight:600;
+  }
+  .submit-order:hover{background:var(--pine-light);}
+  .back-link{
+    background:none; border:none; color:var(--ink-soft); font-size:13px; font-weight:600;
+    padding:0; margin-bottom:6px; text-decoration:underline;
+  }
+
+  /* ---------- Confirmation ---------- */
+  .confirm{
+    max-width:520px; margin:60px auto; text-align:center;
+    background:var(--surface); border:1px solid var(--rule); border-radius:16px; padding:48px 36px;
+  }
+  .confirm .stamp{
+    width:64px; height:64px; border-radius:50%; background:var(--mustard-soft);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 20px;
+    font-size:28px; color:var(--pine);
+  }
+  .confirm h2{font-size:26px; margin-bottom:10px;}
+  .confirm p{color:var(--ink-soft); font-size:14px; line-height:1.6;}
+  .order-id{
+    font-family:'IBM Plex Mono',monospace; background:var(--bg); border-radius:8px;
+    padding:10px 16px; display:inline-block; margin:18px 0; font-size:14px; font-weight:600;
+  }
+  .new-order-btn{
+    margin-top:12px; background:var(--pine); color:#fff; border:none; border-radius:10px;
+    padding:12px 24px; font-size:14px; font-weight:600;
+  }
+
+  /* ---------- Storico ordini ---------- */
+  .order-row{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    background:var(--surface); border:1px solid var(--rule); border-radius:12px;
+    padding:16px 20px; margin-bottom:12px; cursor:pointer; transition:box-shadow .15s, transform .15s;
+  }
+  .order-row:hover{box-shadow:0 6px 16px rgba(31,58,52,0.10); transform:translateY(-1px);}
+  .order-row-left{display:flex; flex-direction:column; gap:4px;}
+  .order-row-id{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:14px; color:var(--pine);}
+  .order-row-cliente{font-size:14px; font-weight:600;}
+  .order-row-data{font-size:12px; color:var(--ink-soft);}
+  .order-row-totale{font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:16px;}
+  .storico-empty{color:var(--ink-soft); font-size:14px; padding:40px 0; text-align:center;}
+
+  /* ---------- Scontrino (ricevuta) ---------- */
+  .receipt{
+    max-width:380px; margin:32px auto 0; background:var(--surface);
+    border:1px solid var(--rule); border-radius:4px; padding:28px 24px;
+    font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink);
+    box-shadow:0 10px 30px rgba(31,58,52,0.08);
+  }
+  .receipt-head{text-align:center; margin-bottom:16px;}
+  .receipt-head .logo-r{font-family:'Fraunces',serif; font-weight:700; font-size:20px; letter-spacing:1px;}
+  .receipt-head .sub{font-size:11px; color:var(--ink-soft); margin-top:2px;}
+  .receipt hr{border:none; border-top:1px dashed var(--rule); margin:14px 0;}
+  .receipt-line{display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;}
+  .receipt-line.item-name{font-weight:600;}
+  .receipt-total{display:flex; justify-content:space-between; font-size:15px; font-weight:700; margin-top:10px;}
+  .receipt-foot{text-align:center; font-size:11px; color:var(--ink-soft); margin-top:18px;}
+
+  footer{
+    text-align:center; padding:30px 24px; color:var(--ink-soft); font-size:12px;
+    border-top:1px solid var(--rule);
+  }
+  .admin-link{
+    background:none; border:none; color:var(--ink-soft); font-size:11px;
+    text-decoration:underline; cursor:pointer; margin-top:10px; padding:0; opacity:0.6;
+  }
+  .admin-link:hover{opacity:1;}
+  .admin-login-box{
+    max-width:360px; margin:60px auto; background:var(--surface); border:1px solid var(--rule);
+    border-radius:14px; padding:32px;
+  }
+  .admin-login-box label{margin-top:4px;}
+  .admin-login-box input{margin-top:6px;}
+</style>
 </head>
 <body>
 
@@ -34,12 +314,12 @@
 </div>
 
 <main>
- 
+
   <!-- CATALOGO -->
   <section class="view active" id="view-catalogo">
     <div class="grid" id="product-grid"></div>
   </section>
- 
+
   <!-- CHECKOUT / ANAGRAFICA -->
   <section class="view" id="view-checkout">
     <button class="back-link" id="back-to-catalogo">← Torna al catalogo</button>
@@ -102,7 +382,37 @@
       </div>
     </div>
   </section>
- 
+
+  <!-- LOGIN AREA RISERVATA -->
+  <section class="view" id="view-admin-login">
+    <div class="admin-login-box">
+      <span class="section-title">Area riservata</span>
+      <h2 style="font-size:24px; margin:8px 0 18px;">Accesso amministratore</h2>
+      <form id="admin-login-form">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" autocomplete="current-password">
+        <div class="error-msg" id="admin-login-error" style="display:none; margin-top:8px;">Password errata.</div>
+        <button type="submit" class="submit-order" style="margin-top:16px;">Entra</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- STORICO ORDINI (protetto) -->
+  <section class="view" id="view-storico">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+      <h2 style="font-size:28px;">Storico ordini</h2>
+      <button class="back-link" id="admin-logout">Esci</button>
+    </div>
+    <p style="color:var(--ink-soft); font-size:14px; margin-top:4px;">Tutti gli scontrini emessi, dal più recente. Visibile solo agli amministratori.</p>
+    <div id="storico-list" style="margin-top:24px;"></div>
+  </section>
+
+  <!-- DETTAGLIO SCONTRINO -->
+  <section class="view" id="view-scontrino">
+    <button class="back-link" id="back-to-storico">← Torna allo storico</button>
+    <div class="receipt" id="receipt-box"></div>
+  </section>
+
   <!-- CONFERMA -->
   <section class="view" id="view-confirm">
     <div class="confirm">
@@ -114,11 +424,13 @@
       <button class="new-order-btn" id="new-order">Nuovo ordine</button>
     </div>
   </section>
- 
+
 </main>
- 
-<footer>Emporio — sito dimostrativo creato per esercizio didattico. Nessun pagamento reale viene effettuato.</footer>
- 
+
+<footer>Emporio — sito dimostrativo creato per esercizio didattico. Nessun pagamento reale viene effettuato.
+  <br><button class="admin-link" id="open-admin">Area riservata</button>
+</footer>
+
 <!-- CART DRAWER -->
 <div class="overlay" id="overlay"></div>
 <div class="drawer" id="drawer">
@@ -135,11 +447,11 @@
     <button class="checkout-btn" id="go-checkout" disabled>Vai alla cassa</button>
   </div>
 </div>
- 
+
 <script>
   // ---------- Dati prodotti (caricati dal database via API) ----------
   let PRODUCTS = [];
- 
+
   async function caricaProdotti(){
     grid.innerHTML = `<p style="color:var(--ink-soft);">Caricamento catalogo...</p>`;
     try {
@@ -156,12 +468,12 @@
       grid.innerHTML = `<p style="color:var(--danger);">Impossibile caricare il catalogo dal database. Verifica che il server sia avviato.</p>`;
     }
   }
- 
+
   const fmt = n => "€ " + n.toFixed(2).replace(".", ",");
- 
+
   // ---------- Stato carrello ----------
   let cart = {}; // { productId: qty }
- 
+
   function cartItems(){
     return Object.entries(cart)
       .filter(([,qty]) => qty > 0)
@@ -173,7 +485,7 @@
   function cartCount(){
     return cartItems().reduce((sum, i) => sum + i.qty, 0);
   }
- 
+
   // ---------- Render catalogo ----------
   const grid = document.getElementById("product-grid");
   function renderGrid(){
@@ -192,7 +504,7 @@
     `).join("");
   }
   caricaProdotti();
- 
+
   grid.addEventListener("click", e => {
     const btn = e.target.closest(".add-btn");
     if(!btn) return;
@@ -203,14 +515,14 @@
     btn.classList.add("added");
     setTimeout(() => { btn.textContent = "Aggiungi"; btn.classList.remove("added"); }, 900);
   });
- 
+
   // ---------- Render carrello ----------
   const drawerItems = document.getElementById("drawer-items");
   const drawerSubtotal = document.getElementById("drawer-subtotal");
   const cartCountEl = document.getElementById("cart-count");
   const goCheckoutBtn = document.getElementById("go-checkout");
   const navCheckout = document.getElementById("nav-checkout");
- 
+
   function renderCart(){
     const items = cartItems();
     if(items.length === 0){
@@ -238,7 +550,7 @@
     cartCountEl.textContent = cartCount();
     navCheckout.style.display = items.length ? "inline-block" : "none";
   }
- 
+
   drawerItems.addEventListener("click", e => {
     const row = e.target.closest(".cart-row");
     if(!row) return;
@@ -249,9 +561,9 @@
     if(action === "remove") cart[id] = 0;
     renderAll();
   });
- 
+
   function renderAll(){ renderCart(); renderSummary(); }
- 
+
   // ---------- Apertura/chiusura carrello ----------
   const overlay = document.getElementById("overlay");
   const drawer = document.getElementById("drawer");
@@ -260,7 +572,7 @@
   document.getElementById("open-cart").addEventListener("click", openCart);
   document.getElementById("close-cart").addEventListener("click", closeCart);
   overlay.addEventListener("click", closeCart);
- 
+
   // ---------- Navigazione viste ----------
   function showView(name){
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -269,9 +581,123 @@
     document.getElementById("hero").style.display = name === "catalogo" ? "flex" : "none";
   }
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+
+  // ---------- Area riservata: login / logout / sessione ----------
+  document.getElementById("open-admin").addEventListener("click", async () => {
+    const res = await fetch('/api/admin/session');
+    const { isAdmin } = await res.json();
+    showView(isAdmin ? "storico" : "admin-login");
+    if(isAdmin) caricaStorico();
+  });
+
+  document.getElementById("admin-login-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const password = e.target.password.value;
+    const errBox = document.getElementById("admin-login-error");
+    errBox.style.display = "none";
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      if(!res.ok){
+        errBox.style.display = "block";
+        return;
+      }
+      e.target.reset();
+      showView("storico");
+      caricaStorico();
+    } catch (err) {
+      console.error(err);
+      errBox.textContent = "Errore di connessione al server.";
+      errBox.style.display = "block";
+    }
+  });
+
+  document.getElementById("admin-logout").addEventListener("click", async () => {
+    await fetch('/api/admin/logout', { method: 'POST' });
+    showView("catalogo");
+  });
+
+  // ---------- Storico ordini ----------
+  const storicoList = document.getElementById("storico-list");
+
+  async function caricaStorico(){
+    storicoList.innerHTML = `<p style="color:var(--ink-soft);">Caricamento storico...</p>`;
+    try {
+      const res = await fetch('/api/ordini');
+      if(res.status === 401){
+        showView("admin-login");
+        return;
+      }
+      if(!res.ok) throw new Error('Risposta non valida dal server');
+      const ordini = await res.json();
+      if(ordini.length === 0){
+        storicoList.innerHTML = `<div class="storico-empty">Nessuno scontrino emesso finora.</div>`;
+        return;
+      }
+      storicoList.innerHTML = ordini.map(o => `
+        <div class="order-row" data-id="${o.id}">
+          <div class="order-row-left">
+            <span class="order-row-id">#EMP-${String(o.id).padStart(6,"0")}</span>
+            <span class="order-row-cliente">${o.nome} ${o.cognome} · ${o.citta}</span>
+            <span class="order-row-data">${new Date(o.creato_il).toLocaleString("it-IT")}</span>
+          </div>
+          <div class="order-row-totale">${fmt(Number(o.totale))}</div>
+        </div>
+      `).join("");
+    } catch (err) {
+      console.error(err);
+      storicoList.innerHTML = `<p style="color:var(--danger);">Impossibile caricare lo storico dal database.</p>`;
+    }
+  }
+
+  storicoList.addEventListener("click", e => {
+    const row = e.target.closest(".order-row");
+    if(!row) return;
+    apriScontrino(row.dataset.id);
+  });
+
+  async function apriScontrino(id){
+    const box = document.getElementById("receipt-box");
+    box.innerHTML = `<p style="color:var(--ink-soft); text-align:center;">Caricamento...</p>`;
+    showView("scontrino");
+    try {
+      const res = await fetch('/api/ordini/' + id);
+      if(!res.ok) throw new Error('Scontrino non trovato');
+      const o = await res.json();
+      box.innerHTML = `
+        <div class="receipt-head">
+          <div class="logo-r">EMPORIO</div>
+          <div class="sub">Scontrino #EMP-${String(o.id).padStart(6,"0")}</div>
+          <div class="sub">${new Date(o.creato_il).toLocaleString("it-IT")}</div>
+        </div>
+        <hr>
+        ${o.righe.map(r => `
+          <div class="receipt-line item-name"><span>${r.prodotto}</span></div>
+          <div class="receipt-line"><span>${r.quantita} x ${fmt(Number(r.prezzo_unitario))}</span><span>${fmt(r.quantita * Number(r.prezzo_unitario))}</span></div>
+        `).join("")}
+        <hr>
+        <div class="receipt-total"><span>TOTALE</span><span>${fmt(Number(o.totale))}</span></div>
+        <hr>
+        <div class="receipt-line"><span>Cliente</span></div>
+        <div class="receipt-line"><span>${o.nome} ${o.cognome}</span></div>
+        <div class="receipt-line"><span>${o.indirizzo}, ${o.citta} (${o.cap})</span></div>
+        <div class="receipt-line"><span>${o.email}</span></div>
+        ${o.note ? `<div class="receipt-line"><span>Note: ${o.note}</span></div>` : ""}
+        <div class="receipt-foot">Grazie per il tuo acquisto da Emporio</div>
+      `;
+    } catch (err) {
+      console.error(err);
+      box.innerHTML = `<p style="color:var(--danger); text-align:center;">Impossibile caricare lo scontrino.</p>`;
+    }
+  }
+
+  document.getElementById("back-to-storico").addEventListener("click", () => showView("storico"));
   document.getElementById("go-checkout").addEventListener("click", () => { closeCart(); showView("checkout"); });
   document.getElementById("back-to-catalogo").addEventListener("click", () => showView("catalogo"));
- 
+
   // ---------- Riepilogo checkout ----------
   const summaryLines = document.getElementById("summary-lines");
   const summaryTotal = document.getElementById("summary-total");
@@ -285,7 +711,7 @@
     `).join("") || `<div class="summary-line"><span>Nessun prodotto nel carrello</span></div>`;
     summaryTotal.textContent = fmt(cartTotal());
   }
- 
+
   // ---------- Validazione anagrafica cliente ----------
   const form = document.getElementById("customer-form");
   const validators = {
@@ -297,7 +723,7 @@
     indirizzo: v => v.trim().length >= 3,
     citta: v => v.trim().length >= 2,
   };
- 
+
   form.addEventListener("submit", async e => {
     e.preventDefault();
     if(cartCount() === 0){
@@ -314,12 +740,12 @@
       if(!ok) valid = false;
     });
     if(!valid) return;
- 
+
     const data = Object.fromEntries(new FormData(form).entries());
     const submitBtn = form.querySelector(".submit-order");
     submitBtn.disabled = true;
     submitBtn.textContent = "Invio in corso...";
- 
+
     try {
       const res = await fetch('/api/ordini', {
         method: 'POST',
@@ -334,12 +760,12 @@
           note: data.note || null
         })
       });
- 
+
       if(!res.ok){
         const errJson = await res.json().catch(() => ({}));
         throw new Error(errJson.errore || 'Errore durante il salvataggio dell\'ordine.');
       }
- 
+
       const result = await res.json();
       document.getElementById("order-id").textContent = "#EMP-" + String(result.ordineId).padStart(6, "0");
       document.getElementById("confirm-text").textContent =
@@ -356,12 +782,11 @@
       submitBtn.textContent = "Conferma ordine";
     }
   });
- 
+
   document.getElementById("new-order").addEventListener("click", () => showView("catalogo"));
- 
+
   renderAll();
 </script>
- 
+
 </body>
 </html>
- 
