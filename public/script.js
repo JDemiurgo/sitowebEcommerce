@@ -129,7 +129,7 @@
     document.getElementById("view-" + name).classList.add("active");
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
     document.getElementById("hero").style.display = name === "catalogo" ? "flex" : "none";
-    cartBtn.style.display = name === "storico" ? "none" : "inline-flex";
+    cartBtn.style.display = (name === "storico" || name === "scontrino") ? "none" : "inline-flex";
   }
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
 
