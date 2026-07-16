@@ -1,8 +1,9 @@
 :root{
+  
     --bg:#eaf6ff;
     --surface:#FFFFFF;
-    --ink:#111111;
-    --ink-soft:#333333;
+    --ink:#22211C;
+    --ink-soft:#5B584F;
     --pine:#1F3A34;
     --pine-light:#2F5049;
     --mustard:#C89116;
@@ -234,7 +235,48 @@
     padding:12px 24px; font-size:14px; font-weight:600;
   }
 
+  /* ---------- Storico ordini ---------- */
+  .order-row{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    background:var(--surface); border:1px solid var(--rule); border-radius:12px;
+    padding:16px 20px; margin-bottom:12px; cursor:pointer; transition:box-shadow .15s, transform .15s;
+  }
+  .order-row:hover{box-shadow:0 6px 16px rgba(31,58,52,0.10); transform:translateY(-1px);}
+  .order-row-left{display:flex; flex-direction:column; gap:4px;}
+  .order-row-id{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:14px; color:var(--pine);}
+  .order-row-cliente{font-size:14px; font-weight:600;}
+  .order-row-data{font-size:12px; color:var(--ink-soft);}
+  .order-row-totale{font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:16px;}
+  .storico-empty{color:var(--ink-soft); font-size:14px; padding:40px 0; text-align:center;}
+
+  /* ---------- Scontrino (ricevuta) ---------- */
+  .receipt{
+    max-width:380px; margin:32px auto 0; background:var(--surface);
+    border:1px solid var(--rule); border-radius:4px; padding:28px 24px;
+    font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink);
+    box-shadow:0 10px 30px rgba(31,58,52,0.08);
+  }
+  .receipt-head{text-align:center; margin-bottom:16px;}
+  .receipt-head .logo-r{font-family:'Fraunces',serif; font-weight:700; font-size:20px; letter-spacing:1px;}
+  .receipt-head .sub{font-size:11px; color:var(--ink-soft); margin-top:2px;}
+  .receipt hr{border:none; border-top:1px dashed var(--rule); margin:14px 0;}
+  .receipt-line{display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;}
+  .receipt-line.item-name{font-weight:600;}
+  .receipt-total{display:flex; justify-content:space-between; font-size:15px; font-weight:700; margin-top:10px;}
+  .receipt-foot{text-align:center; font-size:11px; color:var(--ink-soft); margin-top:18px;}
+
   footer{
     text-align:center; padding:30px 24px; color:var(--ink-soft); font-size:12px;
     border-top:1px solid var(--rule);
   }
+  .admin-link{
+    background:none; border:none; color:var(--ink-soft); font-size:11px;
+    text-decoration:underline; cursor:pointer; margin-top:10px; padding:0; opacity:0.6;
+  }
+  .admin-link:hover{opacity:1;}
+  .admin-login-box{
+    max-width:360px; margin:60px auto; background:var(--surface); border:1px solid var(--rule);
+    border-radius:14px; padding:32px;
+  }
+  .admin-login-box label{margin-top:4px;}
+  .admin-login-box input{margin-top:6px;}
