@@ -1,0 +1,19 @@
+{
+  "name": "emporio-app",
+  "version": "1.0.0",
+  "description": "Sito di vendita online generico collegato a MySQL (Esercizio 2)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^4.22.2",
+    "mysql2": "^3.22.6"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

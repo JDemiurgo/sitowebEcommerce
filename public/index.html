@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecommerce — vendita online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="style.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">EMPORIO <span>Esercizio 2</span></div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-view="catalogo">Prodotti</button>
+      <button class="tab-btn" data-view="checkout" id="nav-checkout" style="display:none;">Anagrafica</button>
+    </nav>
+    <button class="cart-btn" id="open-cart">
+      Carrello <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+</header>
+
+<div class="hero" id="hero">
+  <div>
+    <span class="eyebrow">Vendita online generica</span>
+    <h1>Un po' di tutto, scelto con cura.</h1>
+  </div>
+  <p>Sfoglia il catalogo, aggiungi al carrello e completa l'ordine inserendo i tuoi dati.</p>
+</div>
+
+<main>
+ 
+  <!-- CATALOGO -->
+  <section class="view active" id="view-catalogo">
+    <div class="grid" id="product-grid"></div>
+  </section>
+ 
+  <!-- CHECKOUT / ANAGRAFICA -->
+  <section class="view" id="view-checkout">
+    <button class="back-link" id="back-to-catalogo">← Torna al catalogo</button>
+    <h2 style="font-size:28px; margin-top:8px;">Anagrafica cliente</h2>
+    <div class="checkout-layout">
+      <div class="form-card">
+        <span class="section-title">Dati personali</span>
+        <form id="customer-form" novalidate>
+          <div class="form-grid">
+            <div class="field" data-field="nome">
+              <label>Nome</label>
+              <input type="text" name="nome" placeholder="Mario">
+              <div class="error-msg">Inserisci il nome.</div>
+            </div>
+            <div class="field" data-field="cognome">
+              <label>Cognome</label>
+              <input type="text" name="cognome" placeholder="Rossi">
+              <div class="error-msg">Inserisci il cognome.</div>
+            </div>
+            <div class="field full" data-field="email">
+              <label>Email</label>
+              <input type="email" name="email" placeholder="mario.rossi@email.it">
+              <div class="error-msg">Inserisci un'email valida.</div>
+            </div>
+            <div class="field" data-field="telefono">
+              <label>Telefono</label>
+              <input type="tel" name="telefono" placeholder="333 1234567">
+              <div class="error-msg">Inserisci un numero di telefono.</div>
+            </div>
+            <div class="field" data-field="cap">
+              <label>CAP</label>
+              <input type="text" name="cap" placeholder="15121">
+              <div class="error-msg">Inserisci un CAP valido (5 cifre).</div>
+            </div>
+            <div class="field full" data-field="indirizzo">
+              <label>Indirizzo di spedizione</label>
+              <input type="text" name="indirizzo" placeholder="Via Roma 12">
+              <div class="error-msg">Inserisci l'indirizzo.</div>
+            </div>
+            <div class="field full" data-field="citta">
+              <label>Città</label>
+              <input type="text" name="citta" placeholder="Alessandria">
+              <div class="error-msg">Inserisci la città.</div>
+            </div>
+            <div class="field full">
+              <label>Note per la consegna (facoltativo)</label>
+              <textarea name="note" rows="3" placeholder="Es. citofonare al secondo piano"></textarea>
+            </div>
+          </div>
+          <button type="submit" class="submit-order">Conferma ordine</button>
+        </form>
+      </div>
+      <div class="summary-card">
+        <span class="section-title">Riepilogo ordine</span>
+        <div id="summary-lines" style="margin-top:14px;"></div>
+        <div class="summary-line total">
+          <span>Totale</span>
+          <span class="amount" id="summary-total">€ 0,00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- CONFERMA -->
+  <section class="view" id="view-confirm">
+    <div class="confirm">
+      <div class="stamp">✓</div>
+      <h2>Ordine confermato</h2>
+      <p id="confirm-text">Grazie! Riceverai una email di conferma a breve.</p>
+      <div class="order-id" id="order-id">#EMP-000000</div>
+      <br>
+      <button class="new-order-btn" id="new-order">Nuovo ordine</button>
+    </div>
+  </section>
+ 
+</main>
+ 
+<footer>Emporio — sito dimostrativo creato per esercizio didattico. Nessun pagamento reale viene effettuato.</footer>
+ 
+<!-- CART DRAWER -->
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h2>Il tuo carrello</h2>
+    <button class="close-btn" id="close-cart">×</button>
+  </div>
+  <div class="drawer-items" id="drawer-items"></div>
+  <div class="drawer-foot">
+    <div class="subtotal-row">
+      <span>Subtotale</span>
+      <span class="amount" id="drawer-subtotal">€ 0,00</span>
+    </div>
+    <button class="checkout-btn" id="go-checkout" disabled>Vai alla cassa</button>
+  </div>
+</div>
+ 
+<script>
+  // ---------- Dati prodotti (caricati dal database via API) ----------
+  let PRODUCTS = [];
+ 
+  async function caricaProdotti(){
+    grid.innerHTML = `<p style="color:var(--ink-soft);">Caricamento catalogo...</p>`;
+    try {
+      const res = await fetch('/api/prodotti');
+      if(!res.ok) throw new Error('Risposta non valida dal server');
+      const rows = await res.json();
+      // adatta i nomi dei campi del DB (nome, prezzo, immagine, categoria) al formato usato dalla UI
+      PRODUCTS = rows.map(p => ({
+        id: p.id, name: p.nome, cat: p.categoria, price: Number(p.prezzo), img: p.immagine
+      }));
+      renderGrid();
+    } catch (err) {
+      console.error(err);
+      grid.innerHTML = `<p style="color:var(--danger);">Impossibile caricare il catalogo dal database. Verifica che il server sia avviato.</p>`;
+    }
+  }
+ 
+  const fmt = n => "€ " + n.toFixed(2).replace(".", ",");
+ 
+  // ---------- Stato carrello ----------
+  let cart = {}; // { productId: qty }
+ 
+  function cartItems(){
+    return Object.entries(cart)
+      .filter(([,qty]) => qty > 0)
+      .map(([id, qty]) => ({ product: PRODUCTS.find(p => p.id === Number(id)), qty }));
+  }
+  function cartTotal(){
+    return cartItems().reduce((sum, i) => sum + i.product.price * i.qty, 0);
+  }
+  function cartCount(){
+    return cartItems().reduce((sum, i) => sum + i.qty, 0);
+  }
+ 
+  // ---------- Render catalogo ----------
+  const grid = document.getElementById("product-grid");
+  function renderGrid(){
+    grid.innerHTML = PRODUCTS.map(p => `
+      <div class="card">
+        <img class="card-img" src="${p.img}" alt="${p.name}" loading="lazy">
+        <div class="card-body">
+          <div class="card-cat">${p.cat}</div>
+          <div class="card-name">${p.name}</div>
+          <div class="card-foot">
+            <span class="price-tag">${fmt(p.price)}</span>
+            <button class="add-btn" data-id="${p.id}">Aggiungi</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+  caricaProdotti();
+ 
+  grid.addEventListener("click", e => {
+    const btn = e.target.closest(".add-btn");
+    if(!btn) return;
+    const id = Number(btn.dataset.id);
+    cart[id] = (cart[id] || 0) + 1;
+    renderAll();
+    btn.textContent = "Aggiunto ✓";
+    btn.classList.add("added");
+    setTimeout(() => { btn.textContent = "Aggiungi"; btn.classList.remove("added"); }, 900);
+  });
+ 
+  // ---------- Render carrello ----------
+  const drawerItems = document.getElementById("drawer-items");
+  const drawerSubtotal = document.getElementById("drawer-subtotal");
+  const cartCountEl = document.getElementById("cart-count");
+  const goCheckoutBtn = document.getElementById("go-checkout");
+  const navCheckout = document.getElementById("nav-checkout");
+ 
+  function renderCart(){
+    const items = cartItems();
+    if(items.length === 0){
+      drawerItems.innerHTML = `<div class="drawer-empty">Il carrello è vuoto.<br>Aggiungi qualche prodotto dal catalogo.</div>`;
+      goCheckoutBtn.disabled = true;
+    } else {
+      drawerItems.innerHTML = items.map(({product, qty}) => `
+        <div class="cart-row" data-id="${product.id}">
+          <img src="${product.img}" alt="${product.name}">
+          <div class="cart-row-info">
+            <div class="cart-row-name">${product.name}</div>
+            <div class="cart-row-price mono">${fmt(product.price)} cad.</div>
+            <div class="qty-control">
+              <button class="qty-btn" data-action="dec">−</button>
+              <span class="qty-val">${qty}</span>
+              <button class="qty-btn" data-action="inc">+</button>
+            </div>
+          </div>
+          <button class="remove-link" data-action="remove">Rimuovi</button>
+        </div>
+      `).join("");
+      goCheckoutBtn.disabled = false;
+    }
+    drawerSubtotal.textContent = fmt(cartTotal());
+    cartCountEl.textContent = cartCount();
+    navCheckout.style.display = items.length ? "inline-block" : "none";
+  }
+ 
+  drawerItems.addEventListener("click", e => {
+    const row = e.target.closest(".cart-row");
+    if(!row) return;
+    const id = Number(row.dataset.id);
+    const action = e.target.dataset.action;
+    if(action === "inc") cart[id]++;
+    if(action === "dec") cart[id] = Math.max(0, cart[id]-1);
+    if(action === "remove") cart[id] = 0;
+    renderAll();
+  });
+ 
+  function renderAll(){ renderCart(); renderSummary(); }
+ 
+  // ---------- Apertura/chiusura carrello ----------
+  const overlay = document.getElementById("overlay");
+  const drawer = document.getElementById("drawer");
+  function openCart(){ overlay.classList.add("open"); drawer.classList.add("open"); }
+  function closeCart(){ overlay.classList.remove("open"); drawer.classList.remove("open"); }
+  document.getElementById("open-cart").addEventListener("click", openCart);
+  document.getElementById("close-cart").addEventListener("click", closeCart);
+  overlay.addEventListener("click", closeCart);
+ 
+  // ---------- Navigazione viste ----------
+  function showView(name){
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById("view-" + name).classList.add("active");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+    document.getElementById("hero").style.display = name === "catalogo" ? "flex" : "none";
+  }
+  document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+  document.getElementById("go-checkout").addEventListener("click", () => { closeCart(); showView("checkout"); });
+  document.getElementById("back-to-catalogo").addEventListener("click", () => showView("catalogo"));
+ 
+  // ---------- Riepilogo checkout ----------
+  const summaryLines = document.getElementById("summary-lines");
+  const summaryTotal = document.getElementById("summary-total");
+  function renderSummary(){
+    const items = cartItems();
+    summaryLines.innerHTML = items.map(({product, qty}) => `
+      <div class="summary-line">
+        <span>${product.name} × ${qty}</span>
+        <span class="amount">${fmt(product.price * qty)}</span>
+      </div>
+    `).join("") || `<div class="summary-line"><span>Nessun prodotto nel carrello</span></div>`;
+    summaryTotal.textContent = fmt(cartTotal());
+  }
+ 
+  // ---------- Validazione anagrafica cliente ----------
+  const form = document.getElementById("customer-form");
+  const validators = {
+    nome: v => v.trim().length >= 2,
+    cognome: v => v.trim().length >= 2,
+    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+    telefono: v => /^[0-9+\s]{6,}$/.test(v.trim()),
+    cap: v => /^[0-9]{5}$/.test(v.trim()),
+    indirizzo: v => v.trim().length >= 3,
+    citta: v => v.trim().length >= 2,
+  };
+ 
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if(cartCount() === 0){
+      alert("Il carrello è vuoto: aggiungi almeno un prodotto prima di confermare l'ordine.");
+      showView("catalogo");
+      return;
+    }
+    let valid = true;
+    Object.entries(validators).forEach(([field, check]) => {
+      const wrapper = form.querySelector(`[data-field="${field}"]`);
+      const input = form.querySelector(`[name="${field}"]`);
+      const ok = check(input.value);
+      wrapper.classList.toggle("invalid", !ok);
+      if(!ok) valid = false;
+    });
+    if(!valid) return;
+ 
+    const data = Object.fromEntries(new FormData(form).entries());
+    const submitBtn = form.querySelector(".submit-order");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Invio in corso...";
+ 
+    try {
+      const res = await fetch('/api/ordini', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cliente: {
+            nome: data.nome, cognome: data.cognome, email: data.email,
+            telefono: data.telefono, indirizzo: data.indirizzo,
+            citta: data.citta, cap: data.cap
+          },
+          items: cartItems().map(i => ({ prodotto_id: i.product.id, quantita: i.qty })),
+          note: data.note || null
+        })
+      });
+ 
+      if(!res.ok){
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.errore || 'Errore durante il salvataggio dell\'ordine.');
+      }
+ 
+      const result = await res.json();
+      document.getElementById("order-id").textContent = "#EMP-" + String(result.ordineId).padStart(6, "0");
+      document.getElementById("confirm-text").textContent =
+        `Grazie ${data.nome}! Il tuo ordine (totale ${fmt(Number(result.totale))}) sarà spedito a ${data.indirizzo}, ${data.citta} (${data.cap}). Una conferma sarà inviata a ${data.email}.`;
+      showView("confirm");
+      cart = {};
+      renderAll();
+      form.reset();
+    } catch (err) {
+      console.error(err);
+      alert("Si è verificato un errore nel salvataggio dell'ordine sul database. Riprova.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Conferma ordine";
+    }
+  });
+ 
+  document.getElementById("new-order").addEventListener("click", () => showView("catalogo"));
+ 
+  renderAll();
+</script>
+ 
+</body>
+</html>
+ 
